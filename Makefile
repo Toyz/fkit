@@ -54,9 +54,9 @@ logs: ## Follow the hub's logs
 ps: ## Show container status
 	docker compose ps
 
-test: ## Run Rust tests and typecheck the frontend
+test: ## Run Rust tests, then typecheck and test the frontend
 	cargo test --workspace
-	cd web && npx tsc --noEmit
+	cd web && npx tsc --noEmit && npm test
 
 build: ## Build release binaries and the web UI
 	cargo build --release --workspace
