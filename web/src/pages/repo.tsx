@@ -1909,10 +1909,6 @@ export class PageRepo extends LoomElement {
   accessor treeQuery!: ApiState<TreeResponse>;
 
   private get entries(): Entry[] | null {
-    // A listing that failed has nothing to show. What the query still holds
-    // is the last directory that *did* load, and it must not stand in for a
-    // path that is not there.
-    if (this.treeQuery.error) return null;
     return this.here(this.treeQuery)?.entries ?? null;
   }
   @query<BlobResponse>({
@@ -1924,7 +1920,6 @@ export class PageRepo extends LoomElement {
   accessor blobQuery!: ApiState<BlobResponse>;
 
   private get blob(): BlobResponse | null {
-    if (this.blobQuery.error) return null;
     return this.here(this.blobQuery) ?? null;
   }
 
@@ -2037,7 +2032,6 @@ export class PageRepo extends LoomElement {
   accessor readmeQuery!: ApiState<{ name: string; content: string }>;
 
   private get readme(): { name: string; content: string } | null {
-    if (this.readmeQuery.error) return null;
     return this.here(this.readmeQuery) ?? null;
   }
   /** Filled in after the tree renders, so the listing is never blocked on it. */
@@ -2163,7 +2157,7 @@ export class PageRepo extends LoomElement {
   accessor comparisonQuery!: ApiState<Comparison>;
 
   private get comparison(): Comparison | null {
-    return this.comparisonQuery.data ?? null;
+    return this.here(this.comparisonQuery) ?? null;
   }
   /**
    * `params` carries the state filter, so switching between open and closed
@@ -2260,7 +2254,7 @@ export class PageRepo extends LoomElement {
   }
 
   private get mr(): MergeRequestDetail | null {
-    return this.mrQuery.data ?? null;
+    return this.here(this.mrQuery) ?? null;
   }
   @reactive accessor busy = false;
   /** Whether merging should also remove the source branch. */
@@ -2453,8 +2447,16 @@ export class PageRepo extends LoomElement {
    */
   private overdue = false;
 
-  /** A query's data, unless the page gave up waiting for it. */
+  /**
+   * A query's data, if it is about where the page is.
+   *
+   * Not when the page gave up waiting for it, and not when asking failed. A
+   * query that fails keeps the last thing it loaded, which is the answer to a
+   * different question: the commit that was open before the one that does not
+   * exist, the directory before the path that is not there.
+   */
   private here<T>(q: ApiState<T>): T | undefined {
+    if (q.error) return undefined;
     if (this.overdue && q.fetching) return undefined;
     return q.data;
   }
@@ -2771,18 +2773,22 @@ export class PageRepo extends LoomElement {
   }
 
   /**
-   * A path that is not in this tree, or a listing that could not be had.
+   * Something that was asked for and is not there, or could not be had.
    *
-   * There was no such state. A path that did not exist drew the loading
-   * skeleton and left it there -- or, arrived at from somewhere real, went on
-   * showing the file that had been open before, under the name of one that
-   * does not exist.
+   * There was no such state for most of this page. A commit, a branch, a
+   * merge request or a path that did not exist drew its loading skeleton and
+   * left it there for good -- or, arrived at from somewhere real, went on
+   * showing whatever had been open before under the new name.
+   *
+   * The words are the server's where it sent any: it knows whether it was the
+   * branch or the path that was missing, and says so in a sentence.
    */
-  private renderMissing(q: ApiState<object>, path: string) {
-    const e = q.error as { status?: number; message?: string } | undefined;
+  private renderMissing(q: ApiState<object>) {
+    const e = q.error as { status?: number; message?: string; body?: unknown } | undefined;
+    const said = (e?.body as { error?: unknown } | undefined)?.error;
     const gone = e?.status === 404;
     const at = this.loc!;
-    const top = `/${at.owner}/${at.name}/tree/${this.refName()}`;
+    const top = `/${at.owner}/${at.name}`;
     return (
       <div class="panel">
         <div class="empty">
@@ -4690,7 +4696,9 @@ export class PageRepo extends LoomElement {
           <button class="bare" onClick={swap} title="swap sides">swap</button>
         </div>
 
-        {!c ? (
+        {this.comparisonQuery.error ? (
+          this.renderMissing(this.comparisonQuery)
+        ) : !c ? (
           <div class="panel"><div class="loading">comparing</div></div>
         ) : (
           <div>
@@ -5539,6 +5547,7 @@ fkit push</pre>
   private renderMergeRequest() {
     const at = this.loc!;
     const m = this.mr;
+    if (this.mrQuery.error) return this.renderMissing(this.mrQuery);
     if (!m) return <div class="panel"><div class="loading">loading merge request</div></div>;
 
     const c = m.comparison;
@@ -7205,6 +7214,8 @@ fkit push</pre>
           this.renderMergeList()
         ) : v.kind === "merge" ? (
           this.renderMergeRequest()
+        ) : v.kind === "commit" && this.detailQuery.error ? (
+          this.renderMissing(this.detailQuery)
         ) : v.kind === "commit" ? (
           this.detail ? (
             this.renderCommitDetail()
@@ -7265,9 +7276,9 @@ fkit push</pre>
             </div>
 
             {v.kind === "tree" && this.treeQuery.error ? (
-              this.renderMissing(this.treeQuery, v.path)
+              this.renderMissing(this.treeQuery)
             ) : v.kind === "blob" && this.blobQuery.error ? (
-              this.renderMissing(this.blobQuery, v.path)
+              this.renderMissing(this.blobQuery)
             ) : v.kind === "tree" ? (
               this.entries === null ? (
                 <div class="panel files">
@@ -7310,6 +7321,8 @@ fkit push</pre>
               ) : (
                 this.renderBlob()
               )
+            ) : v.kind === "commits" && this.commitsQuery.error ? (
+              this.renderMissing(this.commitsQuery)
             ) : v.kind === "commits" ? (
               this.commits === null ? (
                 <div class="panel commits">
