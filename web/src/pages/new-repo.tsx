@@ -2,6 +2,7 @@
 import { LoomElement, component, css, styles, reactive, inject, mount } from "@toyz/loom";
 import { route } from "@toyz/loom/router";
 import { notify } from "../components/fkit-notice";
+import "../components/fkit-choice";
 import { base } from "../ui";
 import { api, syncUrl, type Repo } from "../api";
 import { go, linkHandler } from "../nav";
@@ -11,17 +12,6 @@ const sheet = css`
   .box { max-width: 520px; margin: 6vh auto 0; }
   .panel-body { padding: 18px; }
   h1 { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-bottom: 14px; }
-
-  .vis { display: grid; gap: 6px; }
-  .opt {
-    display: flex; gap: 9px; align-items: flex-start;
-    padding: 9px 11px; border: 1px solid var(--border); border-radius: var(--radius); cursor: pointer;
-  }
-  .opt:hover { border-color: var(--border-hi); }
-  .opt.sel { border-color: var(--accent); background: var(--accent-weak); }
-  .opt input { width: auto; margin-top: 2px; }
-  .opt .t { font-size: 12px; }
-  .opt .d { color: var(--muted); font-size: 11px; font-family: var(--sans); display: block; }
 
   .cmd {
     background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius);
@@ -167,27 +157,30 @@ fkit push`}
               </div>
               <div class="field">
                 <label>visibility</label>
-                <div class="vis">
-                  {(
-                    [
-                      ["private", "private", "Only you and collaborators you add can see it."],
-                      ["public", "public", "Anyone can read it — including people without an account. Only collaborators can push."],
-                    ] as const
-                  ).map(([value, title, desc]) => (
-                    <label class={`opt ${this.visibility === value ? "sel" : ""}`}>
-                      <input
-                        type="radio"
-                        name="visibility"
-                        checked={this.visibility === value}
-                        onChange={() => (this.visibility = value)}
-                      />
-                      <span>
-                        <span class="t">{title}</span>
-                        <span class="d" style="display:block">{desc}</span>
-                      </span>
-                    </label>
-                  ))}
-                </div>
+                {/* The same control repository settings uses for the same
+                    choice. It was a pair of native radio buttons here, drawn
+                    by the operating system. */}
+                <fkit-choice
+                  value={this.visibility}
+                  disabled={this.busy}
+                  options={[
+                    {
+                      value: "private",
+                      label: "Private",
+                      icon: "lock",
+                      hint: "Only you and collaborators you add can see it.",
+                    },
+                    {
+                      value: "public",
+                      label: "Public",
+                      icon: "repo",
+                      hint: "Anyone can read it — including people without an account. Only collaborators can push.",
+                    },
+                  ]}
+                  onPick={(e: Event) =>
+                    (this.visibility = (e as CustomEvent<"private" | "public">).detail)
+                  }
+                ></fkit-choice>
               </div>
               <div class="row" style="margin-top:16px">
                 <button class="primary" type="submit" disabled={this.busy}>
