@@ -12,7 +12,7 @@ import { api, type Meta, type User, canCreateRepo, type SiteRole } from "./api";
 
 @service("session")
 export class Session {
-  /** `undefined` while the initial /auth/me is still in flight. */
+  /** `undefined` while the initial /auth/session is still in flight. */
   readonly user = new Reactive<User | null | undefined>(undefined);
 
   /** Instance policy — what this server allows. */
@@ -48,7 +48,7 @@ export class Session {
     return this.user.value?.site_role;
   }
 
-  /** True once `/auth/me` has answered, whichever way it answered. */
+  /** True once `/auth/session` has answered, whichever way it answered. */
   get resolved(): boolean {
     return this.user.value !== undefined;
   }

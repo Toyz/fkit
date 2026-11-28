@@ -756,7 +756,10 @@ export const api = {
   meta: () => request<Meta>("/meta"),
 
   // auth
-  me: () => request<User>("/auth/me"),
+  /** Who is signed in, or null. Not `/auth/me`: that answers a visitor who is
+   *  not signed in with a 401, and the browser logs a failed request for what
+   *  is the most ordinary state a page can load in. */
+  me: () => request<User | null>("/auth/session"),
   login: (username: string, password: string) =>
     request<User>("/auth/login", { method: "POST", body: body({ username, password }) }),
   register: (username: string, email: string, password: string, invite?: string) =>

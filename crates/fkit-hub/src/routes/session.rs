@@ -25,6 +25,7 @@ pub fn routes() -> Router<AppState> {
         .route("/auth/forgot", post(forgot_password))
         .route("/auth/reset", post(reset_password))
         .route("/auth/me", get(me).patch(update_me))
+        .route("/auth/session", get(session))
         .route("/auth/password", post(change_password))
         .route("/auth/sessions", get(list_sessions).delete(revoke_other_sessions))
         .route("/auth/sessions/{id}", delete(revoke_session))
@@ -568,6 +569,25 @@ async fn reset_password(
             "message": "Password changed. All other sessions and access tokens were revoked."
         })),
     ))
+}
+
+/// Who is asking, if anyone: the caller's own record, or `null`.
+///
+/// What a page asks on load. `/auth/me` answers the same question with a 401
+/// for a visitor who is not signed in, which is the right answer for an API
+/// and the wrong one for a browser -- not being signed in is not a failure,
+/// and a failed request is logged as one in the console of every anonymous
+/// visitor, on every page, for the most ordinary state there is.
+///
+/// It says nothing `/auth/me` would not: a session is needed to learn
+/// anything, and without one the whole answer is that there is none.
+async fn session(State(state): State<AppState>, viewer: Viewer) -> AppResult<Json<Option<SelfView>>> {
+    let Some(id) = viewer.id() else { return Ok(Json(None)) };
+    let user: Option<UserRow> = sqlx::query_as("SELECT * FROM users WHERE id = $1")
+        .bind(id)
+        .fetch_optional(&state.db)
+        .await?;
+    Ok(Json(user.map(|u| SelfView { user: UserView::from(&u), email: u.email.clone() })))
 }
 
 async fn me(State(state): State<AppState>, viewer: Viewer) -> AppResult<Json<SelfView>> {
