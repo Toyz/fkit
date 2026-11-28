@@ -8,7 +8,8 @@
  * Built on a real `<button role="switch">` so keyboard and screen-reader
  * behaviour comes from the platform even though the pixels do not.
  */
-import { LoomElement, component, css, styles, prop } from "@toyz/loom";
+import { component, css, styles, prop } from "@toyz/loom";
+import { FkitElement } from "../element";
 
 const sheet = css`
   /* Shadow roots do not inherit the document's box-sizing reset, so an input
@@ -38,7 +39,7 @@ const sheet = css`
 
 @component("fkit-toggle")
 @styles(sheet)
-export class FkitToggle extends LoomElement {
+export class FkitToggle extends FkitElement {
   @prop accessor checked = false;
   @prop accessor disabled = false;
   @prop accessor label = "";

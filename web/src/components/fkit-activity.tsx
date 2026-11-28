@@ -17,7 +17,8 @@
  * The legend under it is not decoration: without something naming the hues,
  * the colour is only pretty.
  */
-import { LoomElement, component, css, styles, prop } from "@toyz/loom";
+import { component, css, styles, prop } from "@toyz/loom";
+import { FkitElement } from "../element";
 import { hueFor } from "../tint";
 import { linkHandler } from "../nav";
 import type { Activity } from "../api";
@@ -135,7 +136,7 @@ const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
 
 @component("fkit-activity")
 @styles(sheet)
-export class FkitActivity extends LoomElement {
+export class FkitActivity extends FkitElement {
   @prop accessor data: Activity | null = null;
   /** Whose it is, for the sentence over the grid. */
   @prop accessor who = "";

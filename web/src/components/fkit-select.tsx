@@ -19,8 +19,16 @@
  * against its trigger, so the position is measured and written on open.
  */
 import {
-  LoomElement, component, css, styles, reactive, prop, mount, query, popover,
+  component,
+  css,
+  styles,
+  reactive,
+  prop,
+  mount,
+  query,
+  popover,
 } from "@toyz/loom";
+import { FkitElement } from "../element";
 
 export interface SelectOption {
   value: string;
@@ -85,7 +93,7 @@ const sheet = css`
 
 @component("fkit-select")
 @styles(sheet)
-export class FkitSelect extends LoomElement {
+export class FkitSelect extends FkitElement {
   @prop accessor options: SelectOption[] = [];
   @prop accessor value = "";
 

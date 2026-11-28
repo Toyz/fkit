@@ -10,7 +10,8 @@
  * rather than three nested rows), because the intermediate levels are not
  * decisions anyone made and each one costs a row and an indent.
  */
-import { LoomElement, component, css, styles, prop, reactive } from "@toyz/loom";
+import { component, css, styles, prop, reactive } from "@toyz/loom";
+import { FkitElement } from "../element";
 import { dirIcon, fileIcon } from "../file-icon";
 
 const reset = css`
@@ -152,7 +153,7 @@ export function treeOrder(files: FileEntry[]): string[] {
 
 @component("fkit-file-tree")
 @styles(reset, sheet)
-export class FkitFileTree extends LoomElement {
+export class FkitFileTree extends FkitElement {
   @prop accessor files: FileEntry[] = [];
   /** Path of the file currently in view, highlighted in the list. */
   @prop accessor active = "";

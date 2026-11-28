@@ -8,7 +8,8 @@
  * Appears only once there is something to go back to, so it is not a control
  * sitting on every short page waiting to be useful.
  */
-import { LoomElement, component, css, styles, reactive, mount } from "@toyz/loom";
+import { component, css, styles, reactive, mount } from "@toyz/loom";
+import { FkitElement } from "../element";
 import { hotkey } from "@toyz/loom/element";
 
 /** How far down before it is worth offering. About one screen. */
@@ -44,7 +45,7 @@ const sheet = css`
 
 @component("fkit-to-top")
 @styles(sheet)
-export class FkitToTop extends LoomElement {
+export class FkitToTop extends FkitElement {
   @reactive accessor show = false;
 
   @mount

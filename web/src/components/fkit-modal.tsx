@@ -10,7 +10,8 @@
  * whether the form should be up is the page's own state, and a modal with its
  * own idea of that is a modal that reopens after a successful save.
  */
-import { LoomElement, component, css, styles, prop } from "@toyz/loom";
+import { component, css, styles, prop } from "@toyz/loom";
+import { FkitElement } from "../element";
 import { hotkey } from "@toyz/loom/element";
 import { buttons } from "../ui";
 
@@ -64,7 +65,7 @@ const sheet = css`
 
 @component("fkit-modal")
 @styles(buttons, sheet)
-export class FkitModal extends LoomElement {
+export class FkitModal extends FkitElement {
   @prop accessor open = false;
   @prop accessor heading = "";
   /** Width of the box, for a form that wants more or less room. */

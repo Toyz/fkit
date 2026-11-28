@@ -7,7 +7,8 @@
  * derives its own lightness and saturation from it. One decision, correct on
  * both backgrounds.
  */
-import { LoomElement, component, css, styles, prop } from "@toyz/loom";
+import { component, css, styles, prop } from "@toyz/loom";
+import { FkitElement } from "../element";
 
 const sheet = css`
   *, *::before, *::after { box-sizing: border-box; }
@@ -48,7 +49,7 @@ const sheet = css`
 
 @component("fkit-label")
 @styles(sheet)
-export class FkitLabel extends LoomElement {
+export class FkitLabel extends FkitElement {
   @prop accessor name = "";
   @prop accessor hue = 0;
   /** Draw it drained, for a label offered but not applied. */

@@ -8,7 +8,8 @@
  * Used through `confirmAction`, which returns a promise, so call sites read the
  * same as the `confirm()` they replace.
  */
-import { LoomElement, component, css, styles, reactive } from "@toyz/loom";
+import { component, css, styles, reactive } from "@toyz/loom";
+import { FkitElement } from "../element";
 import { hotkey } from "@toyz/loom/element";
 
 /** One consequence of going ahead. */
@@ -115,7 +116,7 @@ const sheet = css`
 
 @component("fkit-dialog")
 @styles(sheet)
-export class FkitDialog extends LoomElement {
+export class FkitDialog extends FkitElement {
   @reactive accessor opts: ConfirmOptions = { title: "" };
   @reactive accessor typed = "";
   /** Set by `confirmAction`; resolves the caller's promise. */

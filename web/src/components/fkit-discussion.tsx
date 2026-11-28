@@ -6,7 +6,8 @@
  * three copies of a comment is three chances for one to render differently
  * from the others.
  */
-import { LoomElement, component, css, styles, prop, reactive } from "@toyz/loom";
+import { component, css, styles, prop, reactive } from "@toyz/loom";
+import { FkitElement } from "../element";
 import { buttons } from "../ui";
 import { renderMarkdown } from "../markdown";
 import "./fkit-avatar";
@@ -82,7 +83,7 @@ const commentSheet = css`
 /** One comment: who wrote it, when, and what it says. */
 @component("fkit-comment")
 @styles(reset, buttons, commentSheet)
-export class FkitComment extends LoomElement {
+export class FkitComment extends FkitElement {
   @prop accessor author = "";
   @prop accessor when = "";
   @prop accessor body = "";
@@ -194,7 +195,7 @@ const composerSheet = css`
  */
 @component("fkit-composer")
 @styles(reset, buttons, composerSheet)
-export class FkitComposer extends LoomElement {
+export class FkitComposer extends FkitElement {
   @prop accessor placeholder = "Leave a comment";
   @prop accessor label = "Comment";
   @prop accessor busy = false;

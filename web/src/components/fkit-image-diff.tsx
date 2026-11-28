@@ -18,7 +18,8 @@
  * frame is the tempting thing and the wrong one: a logo that was resized from
  * 64 to 128 would then look identical in both, which is precisely the change.
  */
-import { LoomElement, component, css, styles, prop, reactive } from "@toyz/loom";
+import { component, css, styles, prop, reactive } from "@toyz/loom";
+import { FkitElement } from "../element";
 import { humanSize } from "../api";
 
 type Mode = "side" | "swipe" | "onion";
@@ -160,7 +161,7 @@ const sheet = css`
 
 @component("fkit-image-diff")
 @styles(sheet)
-export class FkitImageDiff extends LoomElement {
+export class FkitImageDiff extends FkitElement {
   /**
    * Where each side's bytes are. Empty for a side that does not exist.
    *

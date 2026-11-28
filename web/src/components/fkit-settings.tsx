@@ -14,7 +14,8 @@
  * Note on slots: slotted children stay in the light DOM, so the page that
  * wrote them styles them. Each component styles its own chrome only.
  */
-import { LoomElement, component, css, styles, prop } from "@toyz/loom";
+import { component, css, styles, prop } from "@toyz/loom";
+import { FkitElement } from "../element";
 import { linkHandler } from "../nav";
 
 /** Shadow roots do not inherit the document reset. */
@@ -71,7 +72,7 @@ const pageSheet = css`
 /** A settings page. Holds the width; the first heading names the page. */
 @component("fkit-page")
 @styles(reset, heading, pageSheet)
-export class FkitPage extends LoomElement {
+export class FkitPage extends FkitElement {
   @prop accessor heading = "";
   /** Shown at the right of the rule: what this page currently amounts to. */
   @prop accessor value = "";
@@ -108,7 +109,7 @@ const sectionSheet = css`
 /** A group of related settings, under its own heading. */
 @component("fkit-section")
 @styles(reset, heading, sectionSheet)
-export class FkitSection extends LoomElement {
+export class FkitSection extends FkitElement {
   @prop accessor heading = "";
   @prop accessor blurb = "";
   /** The setting's current value, shown at the right of the rule, so the page
@@ -164,7 +165,7 @@ const fieldSheet = css`
 /** One setting: its label, its control, and what it means. */
 @component("fkit-field")
 @styles(reset, fieldSheet)
-export class FkitField extends LoomElement {
+export class FkitField extends FkitElement {
   @prop accessor label = "";
   @prop accessor help = "";
   /** "" | narrow | mid — how wide the value can be. Full width otherwise. */
@@ -192,7 +193,7 @@ const rowSheet = css`
  *  it, or the fields that add a new row to the list below. */
 @component("fkit-add")
 @styles(reset, rowSheet)
-export class FkitAdd extends LoomElement {
+export class FkitAdd extends FkitElement {
   update() {
     return <slot></slot>;
   }
@@ -221,7 +222,7 @@ const listSheet = css`
 /** A bordered list of things that exist. */
 @component("fkit-list")
 @styles(reset, listSheet)
-export class FkitList extends LoomElement {
+export class FkitList extends FkitElement {
   @prop accessor heading = "";
   /** Shown on the right of the header. Blank while unknown. */
   @prop accessor count = "";
@@ -291,7 +292,7 @@ const itemSheet = css`
 /** One row of a list: what it is, what is true of it, and what you can do. */
 @component("fkit-row")
 @styles(reset, itemSheet)
-export class FkitRow extends LoomElement {
+export class FkitRow extends FkitElement {
   @prop accessor icon = "";
   @prop accessor name = "";
   @prop accessor meta = "";
@@ -368,7 +369,7 @@ const settingRowSheet = css`
  *  left, the control that changes it on the right. */
 @component("fkit-setting-row")
 @styles(reset, settingRowSheet)
-export class FkitSettingRow extends LoomElement {
+export class FkitSettingRow extends FkitElement {
   @prop accessor name = "";
   @prop accessor why = "";
 
@@ -393,7 +394,7 @@ const emptySheet = css`
 
 @component("fkit-empty")
 @styles(reset, emptySheet)
-export class FkitEmpty extends LoomElement {
+export class FkitEmpty extends FkitElement {
   update() {
     return <slot></slot>;
   }
@@ -414,7 +415,7 @@ const dangerSheet = css`
  *  the heading above it stays an ordinary heading. */
 @component("fkit-danger")
 @styles(reset, dangerSheet)
-export class FkitDanger extends LoomElement {
+export class FkitDanger extends FkitElement {
   update() {
     return <slot></slot>;
   }
@@ -437,7 +438,7 @@ const dangerRowSheet = css`
 /** One irreversible action: what it does, and the button that does it. */
 @component("fkit-danger-row")
 @styles(reset, dangerRowSheet)
-export class FkitDangerRow extends LoomElement {
+export class FkitDangerRow extends FkitElement {
   @prop accessor name = "";
   @prop accessor why = "";
 
@@ -463,7 +464,7 @@ const actionsSheet = css`
 /** The button that commits a section, and whatever it has to say afterwards. */
 @component("fkit-actions")
 @styles(reset, actionsSheet)
-export class FkitActions extends LoomElement {
+export class FkitActions extends FkitElement {
   update() {
     return <slot></slot>;
   }

@@ -5,7 +5,8 @@
  * as loose buttons — nothing to click to reach your own profile, and no obvious
  * home for anything account-shaped that gets added later.
  */
-import { LoomElement, component, css, styles, reactive, prop, mount } from "@toyz/loom";
+import { component, css, styles, reactive, prop, mount } from "@toyz/loom";
+import { FkitElement } from "../element";
 import { linkHandler } from "../nav";
 import "./fkit-avatar";
 
@@ -109,7 +110,7 @@ const sheet = css`
 
 @component("user-menu")
 @styles(sheet)
-export class UserMenu extends LoomElement {
+export class UserMenu extends FkitElement {
   @prop accessor username = "";
   @prop accessor email = "";
   @prop accessor admin = false;

@@ -11,7 +11,8 @@
  * the back button all have to work; the click handler only exists to keep
  * navigation on the client side.
  */
-import { LoomElement, component, css, styles, prop } from "@toyz/loom";
+import { component, css, styles, prop } from "@toyz/loom";
+import { FkitElement } from "../element";
 import { linkHandler } from "../nav";
 import type { IconName } from "../icons";
 
@@ -69,7 +70,7 @@ const sheet = css`
 
 @component("fkit-tabs")
 @styles(sheet)
-export class FkitTabs extends LoomElement {
+export class FkitTabs extends FkitElement {
   @prop accessor tabs: Tab[] = [];
   @prop accessor current = "";
 

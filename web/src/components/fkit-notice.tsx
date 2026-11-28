@@ -11,7 +11,8 @@
  * One vocabulary of tones across both, so "this is a problem" and "this is a
  * caution" look the same wherever they are said.
  */
-import { LoomElement, component, css, styles, prop, reactive } from "@toyz/loom";
+import { component, css, styles, prop, reactive } from "@toyz/loom";
+import { FkitElement } from "../element";
 import { hotkey } from "@toyz/loom/element";
 import { buttons } from "../ui";
 
@@ -72,7 +73,7 @@ const noticeSheet = css`
 /** A message that sits beside what it is about. */
 @component("fkit-notice")
 @styles(toneVars, noticeSheet)
-export class FkitNotice extends LoomElement {
+export class FkitNotice extends FkitElement {
   @prop accessor tone: Tone = "error";
   /** A short lead, when the body alone would not say what kind of thing it is. */
   @prop accessor title = "";
@@ -155,7 +156,7 @@ const modalSheet = css`
 
 @component("fkit-notice-modal")
 @styles(toneVars, buttons, modalSheet)
-export class FkitNoticeModal extends LoomElement {
+export class FkitNoticeModal extends FkitElement {
   @reactive accessor opts: NoticeOptions = { title: "" };
   /** Set by `notify`; resolves the caller's promise. */
   resolve: (() => void) | null = null;

@@ -12,7 +12,8 @@
  * way a branch or a path renders everywhere else in the app. Uniform casing is
  * also the only thing that makes duplicates detectable.
  */
-import { LoomElement, component, css, styles, prop } from "@toyz/loom";
+import { component, css, styles, prop } from "@toyz/loom";
+import { FkitElement } from "../element";
 
 /** Letters, digits, hyphen and dot — what the server will accept. */
 const LEGAL = /[^a-z0-9.-]+/g;
@@ -59,7 +60,7 @@ const sheet = css`
 
 @component("fkit-tags")
 @styles(sheet)
-export class FkitTags extends LoomElement {
+export class FkitTags extends FkitElement {
   @prop accessor value: string[] = [];
   @prop accessor placeholder = "";
   @prop accessor max = 20;

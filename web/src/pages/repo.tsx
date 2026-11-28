@@ -57,7 +57,8 @@ import "../components/branch-picker";
 import "../components/clone-button";
 import "../components/fkit-select";
 import "../components/fkit-choice";
-import "../components/fkit-image-diff";
+import "../components/fkit-file-diff";
+import { codeSheet, diffRows } from "../code-style";
 import { treeOrder } from "../components/fkit-file-tree";
 import { adoptInto } from "../adopt";
 import { dirIcon, fileIcon } from "../file-icon";
@@ -361,50 +362,6 @@ function widenRef(known: string[], ref: string, path: string): { ref: string; pa
   return { ref, path };
 }
 
-/**
- * Code rows, adopted into `<loom-virtual>`'s shadow root as well as used by the
- * non-virtualized path, so one set of rules covers both.
- *
- * The gutter is `position: sticky; left: 0` — scroll a long line sideways and
- * the line numbers stay put instead of sliding away, which is the difference
- * between a code viewer and a `<pre>` in a box.
- */
-const codeSheet = css`
-  .cl { display: flex; font-size: 12px; line-height: 19px; min-height: 19px; }
-  .cl:hover { background: var(--raised); }
-  .cl:hover .ln { color: var(--muted); }
-  .ln {
-    flex: none;
-    position: sticky; left: 0; z-index: 1;
-    text-align: right;
-    padding-right: 14px;
-    color: var(--gutter-fg);
-    background: var(--gutter-bg);
-    user-select: none;
-    font-variant-numeric: tabular-nums;
-    font-size: 11px;
-  }
-  .src { white-space: pre; padding: 0 16px 0 14px; }
-
-  /* A row is as wide as the longest line on screen, not as wide as the panel.
-     At the panel's width its background -- the hover, a selection -- stopped
-     where the panel did, and scrolling a long line sideways scrolled the text
-     out from under its own highlight. This is the virtual list's own element;
-     the plain path gets the same from .code.
-
-     Two classes, not one, on purpose: the list's own sheet says width: 100%
-     with a single class and comes later in the cascade than this one does, so
-     an equally specific rule here is simply overruled. */
-  .vl-spacer > .vl-window { width: max-content; min-width: 100%; }
-
-  .cm { color: var(--tok-comment); font-style: italic; }
-  .st { color: var(--tok-string); }
-  .nu { color: var(--tok-number); }
-  .kw { color: var(--tok-keyword); }
-  .ty { color: var(--tok-type); }
-  .fn { color: var(--tok-fn); }
-  .pu { color: var(--tok-punct); }
-`;
 
 /* Shared with `loom-virtual`'s shadow root, so one set of rules covers the
    grouped list and the virtualized one. */
@@ -738,24 +695,12 @@ const sheet = css`
     border-bottom: 1px solid var(--border); font-size: 12px;
   }
   .ch:last-child { border-bottom: 0; }
-  .st { font-weight: 700; text-align: center; }
-  .st.added { color: var(--added); }
-  .st.removed { color: var(--removed); }
-  .st.modified { color: var(--modified); }
-  .st.typechanged { color: var(--muted); }
-  .delta { color: var(--faint); font-size: 11px; font-variant-numeric: tabular-nums; }
 
   /* ---- collaborators ---- */
-  .collab-add { display: flex; gap: 8px; align-items: center; }
-  .collab-add input { flex: 1; }
   .ok { color: var(--added); font-size: 12px; }
   .sec .panel { margin-top: 12px; }
   .sec > h1 + .lead + .panel, .sec > h1 + .panel { margin-top: 12px; }
   form.stack { display: flex; flex-direction: column; gap: 13px; }
-  .fd {
-    color: var(--muted); font-size: 11.5px; font-family: var(--sans);
-    margin-top: 4px; line-height: 1.45;
-  }
   /* Two columns: the tree, and what the repository is. Collapses rather than
      squeezing — a 200px sidebar is worse than no sidebar. */
   .split { display: grid; grid-template-columns: minmax(0, 1fr) 250px; gap: 20px; }
@@ -891,7 +836,7 @@ const sheet = css`
   }
   /* A two-way switch riding a panel or diff header, which is shorter than the
      rows the issue filter sits in. */
-  .panel-head .seg button, .df-head .seg button {
+  .panel-head .seg button {
     height: 20px; padding: 0 8px; font-size: 11px;
     text-transform: none; letter-spacing: 0;
   }
@@ -930,17 +875,7 @@ const sheet = css`
   .tagrow .sha:hover { color: var(--accent); text-decoration: underline; }
   .tagrow .when { color: var(--faint); font-size: 11px; white-space: nowrap; }
 
-  .collab-note {
-    color: var(--muted); font-size: 11.5px; font-family: var(--sans);
-    margin-top: 9px; line-height: 1.5;
-  }
-  .collab {
-    display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto;
-    align-items: center; gap: 12px;
-    padding: 0 14px; height: var(--row); border-top: 1px solid var(--border);
-  }
-  .collab .cu { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .collab-empty, .loading {
+  .loading {
     padding: 12px 14px; color: var(--muted); font-size: 12px;
     border-top: 1px solid var(--border); font-family: var(--sans);
   }
@@ -1008,17 +943,6 @@ const sheet = css`
   }
   .huein { width: 66px; font-size: 11.5px; height: 24px; padding: 0 7px; }
 
-  .ilabels {
-    display: flex; align-items: center; flex-wrap: wrap; gap: 6px;
-    margin: 0 0 12px;
-  }
-  .ilabels .none { font-size: 12px; color: var(--faint); font-family: var(--sans); }
-  .lpick {
-    display: flex; flex-wrap: wrap; gap: 6px;
-    padding: 10px 11px; margin: 0 0 14px;
-    border: 1px solid var(--border); border-radius: var(--radius);
-    background: var(--surface);
-  }
 
   /* An issue: the conversation, and a sidebar of what is true about it. */
   .icols {
@@ -1196,10 +1120,6 @@ const sheet = css`
   }
   .review fkit-file-tree { position: sticky; top: 52px; }
 
-  /* Scrolled to from the tree: the sticky header must not land on top of the
-     filename you just asked for. */
-  .df { scroll-margin-top: 56px; }
-
   /* The cut at the bottom of a long file. Full width and clearly a control,
      because it is the only thing standing between the reader and the rest of
      the file. */
@@ -1286,10 +1206,6 @@ const sheet = css`
   .snip-body .dl .no { min-width: 44px; }
 
   .talk-item { display: flex; flex-direction: column; gap: 7px; }
-  .resolved-note {
-    display: flex; align-items: center; gap: 6px;
-    font-size: 11.5px; color: var(--added); font-family: var(--sans);
-  }
 
   /* "I am done with this file."
    *
@@ -1300,58 +1216,6 @@ const sheet = css`
    * the letter-spacing that pushed it three pixels out of line with the rest
    * of the row.
    */
-  .df .viewed {
-    display: inline-flex; align-items: center; gap: 6px;
-    flex: none; height: 20px; padding: 0 10px;
-    border: 1px solid var(--border-hi); border-radius: var(--radius-pill);
-    background: var(--bg); color: var(--muted);
-    cursor: pointer; user-select: none;
-    /* Undo the caption styling inherited from the base sheet. */
-    font-family: var(--mono); font-size: 11px; line-height: 1;
-    text-transform: none; letter-spacing: 0;
-    transition: background .1s, border-color .1s, color .1s;
-  }
-  .df .viewed:hover { border-color: var(--faint); color: var(--text); }
-  .df .viewed.on {
-    background: color-mix(in srgb, var(--added) 16%, transparent);
-    border-color: color-mix(in srgb, var(--added) 55%, transparent);
-    color: var(--added);
-    padding-left: 7px;
-  }
-
-  /* The real input stays and stays focusable — it is what a keyboard and a
-     screen reader use. It is simply not what is drawn. */
-  .df .viewed input {
-    position: absolute; opacity: 0; width: 0; height: 0; margin: 0;
-  }
-  .df .viewed .box { display: flex; align-items: center; color: var(--faint); }
-  .df .viewed.on .box { color: var(--added); }
-  .df .viewed:focus-within {
-    outline: 2px solid var(--accent); outline-offset: 1px;
-  }
-
-  /* A file that has been read stays in the list, dimmed, so the shape of the
-     change does not change as it is reviewed. */
-  .df:has(.viewed.on) .df-head { opacity: .72; }
-
-  /* ---- a comment pinned to a line ---- */
-  .dl { position: relative; }
-  /* The gutter button only appears on the row under the pointer — a plus on
-     every line of a thousand-line diff is noise, not an affordance. */
-  /* Over the first number, and kept there the same way the numbers are kept:
-     a row scrolled sideways still has to offer its button. In the flow but
-     taking no room -- the negative margin gives back exactly its width -- so
-     appearing does not shift the line it appears on. */
-  .dl .addc {
-    position: sticky; left: 2px; flex: none; align-self: center;
-    width: 17px; height: 17px; margin-right: -17px; padding: 0; display: none;
-    align-items: center; justify-content: center;
-    border: 0; border-radius: var(--radius); cursor: pointer;
-    background: var(--accent); color: var(--bg); z-index: 2;
-  }
-  .dl:hover .addc { display: flex; }
-  .dl .addc:hover { filter: brightness(1.12); }
-
   .thread.done { background: color-mix(in srgb, var(--added) 5%, var(--surface)); }
   .tbar {
     display: flex; align-items: center; gap: 7px;
@@ -1392,14 +1256,6 @@ const sheet = css`
   /* A centred column: the panel is full width but the instructions are a
      reading measure, and left-anchoring them left a dead half-screen. */
   .setup { display: flex; flex-direction: column; gap: 14px; }
-  .setup-block { display: flex; flex-direction: column; gap: 5px; }
-  /* Label and copy button share a baseline above the block, so the button is
-     where the eye already is rather than floating over the code. */
-  .setup-label {
-    display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
-    font-size: 11px; text-transform: uppercase; letter-spacing: .07em; color: var(--muted);
-  }
-  .setup-label button { font-size: 11px; text-transform: none; letter-spacing: 0; }
   fkit-list .cmd-block { border: 0; border-radius: 0; padding: 11px 14px; background: transparent; }
   .cmd-block {
     margin: 0; padding: 9px 12px; overflow-x: auto;
@@ -1415,28 +1271,6 @@ const sheet = css`
   }
   .setup-note loom-icon { flex: none; margin-top: 3px; }
   .setup-note code { font-family: var(--mono); font-size: 11px; }
-
-  /* ---- commit header ----
-     One block. The summary is the only large type; author, age and hash sit on
-     a single quiet line beneath it rather than in a second bordered box. */
-  .chead {
-    border: 1px solid var(--border); border-radius: var(--radius);
-    background: var(--surface); padding: 13px 15px; margin-bottom: 12px;
-  }
-  .chead-top { display: flex; align-items: flex-start; gap: 12px; }
-  .csummary { font-size: 14px; font-weight: 600; flex: 1; line-height: 1.4; }
-  .cbody {
-    margin: 9px 0 0; white-space: pre-wrap; color: var(--muted);
-    font-size: 12px; line-height: 1.55;
-  }
-  .cmeta {
-    display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
-    margin-top: 11px; padding-top: 10px; border-top: 1px solid var(--border);
-    color: var(--faint); font-size: 11px;
-  }
-  .cmeta .who { color: var(--muted); }
-  .cmeta .hash { color: var(--muted); }
-  .cmeta .parent a { font-size: 11px; }
 
   /* ---- compare ---- */
   .cmp-bar {
@@ -1591,20 +1425,6 @@ const sheet = css`
   }
 
   /* ---- merge requests ---- */
-  .mrow {
-    display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto;
-    align-items: center; gap: 12px;
-    padding: 0 12px; height: 34px; border-bottom: 1px solid var(--border);
-  }
-  .mrow:last-child { border-bottom: 0; }
-  .mrow:hover { background: var(--raised); }
-  .mtitle {
-    color: var(--text); text-decoration: none;
-    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-  }
-  .mtitle:hover { color: var(--accent); }
-  .num { color: var(--faint); }
-  .mbr { color: var(--muted); font-size: 11px; white-space: nowrap; }
 
   /* State is the first thing scanned in a list of requests, so it gets a solid
      chip rather than the hairline tag used elsewhere. */
@@ -1645,87 +1465,10 @@ const sheet = css`
   .plus  { color: var(--added); }
   .minus { color: var(--removed); }
 
-  /* One file's diff. Named .df, not .fd — the shared settings sheet uses .fd
-     for a field description, and the later sheet wins, which put a bordered
-     surface around every line of help text on the settings tabs. */
-  .df {
-    border: 1px solid var(--border); border-radius: var(--radius);
-    background: var(--surface); margin-bottom: 10px; overflow: hidden;
-  }
-  .df-head {
-    display: flex; align-items: center; gap: 8px;
-    padding: 6px 10px; background: var(--raised);
-    border-bottom: 1px solid var(--border); font-size: 12px;
-  }
-  .df-toggle { padding: 2px 4px; }
-  /* The rotation is a class, not a style= prop on the icon. LoomIcon sizes
-     itself by writing --_s/--_c/--_f/--_sw as inline styles on its own host,
-     and loom's JSX sets style with setAttribute, which replaces the whole
-     declaration -- so a style prop there wipes the icon's own size and it
-     renders at the SVG's intrinsic size instead of 12px. It only appears after
-     a toggle: applyVars() re-runs on the icon's own render and on its size
-     watcher, and neither fires when just the parent re-renders. */
-  .df-toggle loom-icon { transition: transform .12s; display: block; }
-  .df-toggle loom-icon.closed { transform: rotate(-90deg); }
-  .df-path { color: var(--text); text-decoration: none; overflow: hidden;
-             text-overflow: ellipsis; white-space: nowrap; }
-  a.df-path:hover { color: var(--accent); }
-  .df-head .counts { margin-left: auto; display: flex; gap: 8px; font-variant-numeric: tabular-nums; }
-  .df-note { padding: 10px 12px; color: var(--muted); font-size: 12px; font-family: var(--sans); }
-  /* A diff's colour is the row's background, and a row was as wide as the
-     panel: on a line longer than that the text carried on and the red or
-     green did not, so scrolling sideways left the change uncoloured exactly
-     where it was being read. One column as wide as the longest line, which
-     every hunk and so every row stretches to.
-
-     It is also a size container, for the things in here that are *not* code
-     and must not become as wide as it: the rule after this one. */
-  .df-body {
-    overflow-x: auto;
-    display: grid; grid-template-columns: minmax(max-content, 1fr);
-    container-type: inline-size;
-  }
-  /* What sits in a diff without being a line of it: a hunk header, a note, a
-     comment thread, the button for the rest of the file. Stretched with the
-     code these would be thousands of pixels wide with their content at the
-     far end -- or, for a comment, would set the width themselves, since a
-     paragraph's widest form is one line. Instead each is exactly the width
-     of the visible panel and stays in it while the code scrolls underneath. */
-  .df-body :is(.hh, .thread), .df-body > :is(.df-note, .more) {
-    position: sticky; left: 0; width: 100cqw;
-  }
-
-  .hh {
-    padding: 3px 12px; color: var(--faint); font-size: 11px;
-    background: var(--gutter-bg); border-top: 1px solid var(--border);
-    border-bottom: 1px solid var(--border);
-  }
-  .df-body > div:first-child .hh { border-top: 0; }
-
-  .dl { display: flex; font-size: 12px; line-height: 19px; min-height: 19px; }
-  .dl .no {
-    flex: none; width: 3.5rem; text-align: right; padding-right: 10px;
-    color: var(--gutter-fg); background: var(--gutter-bg);
-    user-select: none; font-variant-numeric: tabular-nums; font-size: 11px;
-    /* The numbers stay put while a long line scrolls, as they do in the file
-       view: which line this is matters most when its start is off screen. */
-    position: sticky; left: 0; z-index: 1;
-  }
-  .dl .no + .no { left: 3.5rem; }
-  .dl .mk { flex: none; width: 1.6ch; text-align: center; user-select: none; color: var(--faint); }
-  .dl .dsrc { white-space: pre; padding-right: 16px; }
-
-  .dl.ins { background: color-mix(in srgb, var(--added) 13%, transparent); }
-  .dl.ins .mk { color: var(--added); }
-  .dl.del { background: color-mix(in srgb, var(--removed) 13%, transparent); }
-  .dl.del .mk { color: var(--removed); }
-  .dl:hover { filter: brightness(1.18); }
-
   .cmsg .panel-body h2 { font-size: 13px; margin-bottom: 6px; }
   .cmsg pre {
     margin: 0 0 10px; white-space: pre-wrap; color: var(--muted); font-size: 12px;
   }
-  .cmeta { color: var(--faint); font-size: 11px; display: flex; gap: 14px; flex-wrap: wrap; }
 
   /* ---- readme: the one place prose typography takes over ---- */
   .md { padding: 20px 24px; overflow-x: auto; font-family: var(--sans); font-size: 14px; line-height: 1.65; max-width: 900px; }
@@ -1828,7 +1571,7 @@ const sheet = css`
 
 @route("*")
 @component("page-repo")
-@styles(base, settingsLayout, sheet, codeSheet, commitSheet)
+@styles(base, settingsLayout, sheet, codeSheet, diffRows, commitSheet)
 export class PageRepo extends LoomElement {
   @inject("session") accessor session!: Session;
   /**
@@ -2794,17 +2537,9 @@ export class PageRepo extends LoomElement {
         <div class="empty">
           <h2>{gone ? "nothing here" : "this could not be loaded"}</h2>
           <p class="prose">
-            {gone ? (
-              <>
-                There is no <b class="mono">{path || "/"}</b> on <b class="mono">{this.refName()}</b>.
-              </>
-            ) : (
-              String(e?.message ?? e)
-            )}
+            {typeof said === "string" && said ? said : gone ? "There is nothing at this address." : String(e?.message ?? e)}
           </p>
-          <a class="btn" href={top} onClick={linkHandler(top)}>
-            back to the top of {this.refName()}
-          </a>
+          <a class="btn" href={top} onClick={linkHandler(top)}>back to the repository</a>
         </div>
       </div>
     );
@@ -3823,221 +3558,77 @@ export class PageRepo extends LoomElement {
   /** One file's diff: a header strip, then its hunks. */
   private renderFileDiff(f: FileDiff, atRef?: string) {
     const at = this.loc!;
-    // Only a merge request has somewhere to attach a line comment, and only a
-    // signed-in viewer can write one.
-    const canTalk = this.comments !== null && this.authed;
-
-    // Cut a long file down to its first hunks unless asked for the rest. The
-    // limit is on lines rather than hunks, because one hunk can be the whole
-    // file and twenty can be twenty words.
-    const CUT = 320;
-    const whole = !!this.wholeFile[f.path];
-    const total = f.hunks.reduce((n, h) => n + h.lines.length, 0);
-    let shown = f.hunks;
-    let hidden = 0;
-    if (!whole && total > CUT) {
-      shown = [];
-      let used = 0;
-      for (const h of f.hunks) {
-        if (used >= CUT) break;
-        const room = CUT - used;
-        // Cut inside a hunk, not only between them. A generated file is one
-        // hunk of ten thousand lines, which is exactly the case this is for,
-        // and stopping at hunk boundaries would never cut it at all.
-        shown.push(room >= h.lines.length ? h : { ...h, lines: h.lines.slice(0, room) });
-        used += Math.min(room, h.lines.length);
-      }
-      hidden = total - used;
-    }
     // A file's identity for "have I read this" is its content, so the mark
     // survives an unrelated push and vanishes the moment this file changes.
     const mark = f.new_hash ?? f.old_hash ?? f.path;
     const seen = !!this.viewed[mark];
     // Marking it read collapses it; that is the point of marking it.
     const isOpen = !this.collapsed[f.path] && !seen;
-    const lang = languageFor(f.path);
     const ref = atRef ?? this.detail?.hash ?? this.refName();
-    const href = `/${at.owner}/${at.name}/blob/${ref}/${f.path}`;
 
-    // A picture on either side is shown as pictures. Asked ahead of "too
-    // large" and "binary", which are both true of nearly every image and
-    // neither of which is a reason not to look at it.
-    //
-    // An SVG is the one case with a line diff as well, so it gets the choice;
-    // whether it has one is exactly whether there are hunks to show.
-    const isImage = !!(f.old_image || f.new_image);
-    const hasSource = isImage && f.hunks.length > 0;
-    const asImage = isImage && !(hasSource && this.asSource[f.path]);
+    // The lines with something under them: a thread, or one being started.
+    // Rendered here and handed to the file as children, each named for its
+    // line -- the page has what a thread needs to be drawn and the file has
+    // where it goes.
+    const under = new Set<string>();
+    for (const c of this.comments ?? []) {
+      if (!c.blob || !c.line || !c.side) continue;
+      if ((c.side === "old" ? f.old_hash : f.new_hash) === c.blob) under.add(`${c.side}:${c.line}`);
+    }
+    const writing = this.writingAt.startsWith(`${f.path}:`) ? this.writingAt.slice(f.path.length + 1) : "";
+    if (/^(old|new):\d+$/.test(writing)) under.add(writing);
+    const keys = [...under].sort();
 
     return (
-      <div class="df" loom-key={f.path} data-file={f.path}>
-        <div class="df-head">
-          <button
-            class="bare df-toggle"
-            onClick={() =>
-              (this.collapsed = { ...this.collapsed, [f.path]: isOpen })
-            }
-            title={isOpen ? "collapse" : "expand"}
-          >
-            <loom-icon
-              class={isOpen ? "" : "closed"}
-              name="chevron"
-              size={12}
-            ></loom-icon>
-          </button>
-          <span class={`st ${f.status}`}>
-            {f.status === "added" ? "+" : f.status === "removed" ? "−" : f.status === "modified" ? "~" : "t"}
-          </span>
-          {f.status === "removed" ? (
-            <span class="df-path muted">{f.path}</span>
-          ) : (
-            <a class="df-path" href={href} onClick={linkHandler(href)}>{f.path}</a>
-          )}
-          <span class="counts">
-            {f.added > 0 ? <span class="plus">+{f.added}</span> : null}
-            {f.removed > 0 ? <span class="minus">{`−${f.removed}`}</span> : null}
-          </span>
-          {hasSource ? (
-            <span class="seg">
-              <button
-                class={asImage ? "on" : ""}
-                onClick={() => (this.asSource = { ...this.asSource, [f.path]: false })}
-              >
-                image
-              </button>
-              <button
-                class={asImage ? "" : "on"}
-                onClick={() => (this.asSource = { ...this.asSource, [f.path]: true })}
-              >
-                source
-              </button>
-            </span>
-          ) : null}
-
-          {/* Not gated on being able to comment: marking a file read is a
-              note to yourself, kept in your own browser, and is as useful
-              reading a commit as reviewing a change. */}
-          {this.authed ? (
-            <label class={`viewed ${seen ? "on" : ""}`} title="Mark this file as read">
-              <input
-                type="checkbox"
-                checked={seen}
-                onChange={() => {
-                  const next = { ...this.viewed };
-                  if (seen) {
-                    delete next[mark];
-                  } else {
-                    next[mark] = true;
-                  }
-                  this.viewed = next;
-                  writeViewed(next);
-                }}
-              />
-              {/* A mark only once there is something to mark. An icon in the
-                  unchecked state has to stand for "not done", and every glyph
-                  that tries reads as a control that is broken rather than
-                  one that is off. */}
-              {seen ? (
-                <span class="box">
-                  <loom-icon name="check" size={11}></loom-icon>
-                </span>
-              ) : null}
-              viewed
-            </label>
-          ) : null}
-        </div>
-
-        {!isOpen ? null : asImage ? (
-          <fkit-image-diff
-            oldSrc={f.old_image && f.old_hash ? api.objectRawUrl(at.owner, at.name, f.old_hash) : ""}
-            newSrc={f.new_image && f.new_hash ? api.objectRawUrl(at.owner, at.name, f.new_hash) : ""}
-            oldSize={f.old_size}
-            newSize={f.new_size}
-            name={f.path}
-          ></fkit-image-diff>
-        ) : f.too_large ? (
-          <div class="df-note">file is too large to diff ({humanSize(Math.max(f.old_size, f.new_size))})</div>
-        ) : f.binary ? (
-          <div class="df-note">binary file</div>
-        ) : f.only_line_endings ? (
-          <div class="df-note">line endings changed only</div>
-        ) : f.hunks.length === 0 ? (
-          <div class="df-note">no line changes</div>
-        ) : (
-          <div class="df-body">
-            {f.truncated ? (
-              <div class="df-note">
-                part of this file could not be lined up line by line — that part is shown
-                as one block removed and one block added
-              </div>
-            ) : null}
-            {shown.map((h) => (
-              <div>
-                <div class="hh">{h.header}</div>
-                {h.lines.map((l) => {
-                  const cls = l.op === "+" ? "ins" : l.op === "-" ? "del" : "eq";
-                  // Highlighting is per line here: a hunk is a fragment, so
-                  // multi-line constructs have no context to carry anyway.
-                  const toks = highlight(l.text, lang)[0] ?? [];
-                  // A comment belongs to a side: on a removed line it is about
-                  // the old file, on anything else about the new one.
-                  const side: "old" | "new" = l.op === "-" ? "old" : "new";
-                  const no = side === "old" ? l.old_no : l.new_no;
-                  const blob = side === "old" ? f.old_hash : f.new_hash;
-                  const key = no && blob ? `${f.path}:${side}:${no}` : "";
-                  const here = key ? this.lineComments(f, side, no!) : [];
-
-                  return (
-                    <>
-                      <div class={`dl ${cls}`}>
-                        {canTalk && key ? (
-                          <button
-                            class="addc"
-                            title="Comment on this line"
-                            onClick={() => (this.writingAt = this.writingAt === key ? "" : key)}
-                          >
-                            <loom-icon name="plus" size={11}></loom-icon>
-                          </button>
-                        ) : null}
-                        <span class="no">{l.old_no ?? ""}</span>
-                        <span class="no">{l.new_no ?? ""}</span>
-                        <span class="mk">{l.op}</span>
-                        <span class="dsrc">
-                          {toks.length === 0 ? " " : toks.map((t) => <span class={t.c}>{t.t}</span>)}
-                        </span>
-                      </div>
-                      {here.length || this.writingAt === key
-                        ? this.renderThread(here, key, blob ?? "", f.path, side, no ?? 0)
-                        : null}
-                    </>
-                  );
-                })}
-              </div>
-            ))}
-
-            {hidden > 0 ? (
-              <button
-                type="button"
-                class="more"
-                onClick={() => (this.wholeFile = { ...this.wholeFile, [f.path]: true })}
-              >
-                <loom-icon name="chevron" size={12}></loom-icon>
-                show {hidden.toLocaleString()} more {hidden === 1 ? "line" : "lines"}
-              </button>
-            ) : null}
-            {whole && total > CUT ? (
-              <button
-                type="button"
-                class="more"
-                onClick={() => (this.wholeFile = { ...this.wholeFile, [f.path]: false })}
-              >
-                <loom-icon class="closed" name="chevron" size={12}></loom-icon>
-                collapse
-              </button>
-            ) : null}
-          </div>
-        )}
-      </div>
+      <fkit-file-diff
+        loom-key={f.path}
+        data-file={f.path}
+        file={f}
+        repo={`${at.owner}/${at.name}`}
+        href={f.status === "removed" ? "" : `/${at.owner}/${at.name}/blob/${ref}/${f.path}`}
+        open={isOpen}
+        seen={seen}
+        // Not gated on being able to comment: marking a file read is a note to
+        // yourself, as useful reading a commit as reviewing a change.
+        marking={this.authed}
+        // Only a merge request has somewhere to attach a line comment, and
+        // only a signed-in viewer can write one.
+        talk={this.comments !== null && this.authed}
+        whole={!!this.wholeFile[f.path]}
+        source={!!this.asSource[f.path]}
+        threads={keys.join(",")}
+        onFold={(e: Event) =>
+          (this.collapsed = { ...this.collapsed, [f.path]: !(e as CustomEvent<boolean>).detail })
+        }
+        onSeen={(e: Event) => {
+          const next = { ...this.viewed };
+          if ((e as CustomEvent<boolean>).detail) next[mark] = true;
+          else delete next[mark];
+          this.viewed = next;
+          writeViewed(next);
+        }}
+        onWhole={(e: Event) =>
+          (this.wholeFile = { ...this.wholeFile, [f.path]: (e as CustomEvent<boolean>).detail })
+        }
+        onSource={(e: Event) =>
+          (this.asSource = { ...this.asSource, [f.path]: (e as CustomEvent<boolean>).detail })
+        }
+        onComment={(e: Event) => {
+          const key = `${f.path}:${(e as CustomEvent<string>).detail}`;
+          this.writingAt = this.writingAt === key ? "" : key;
+        }}
+      >
+        {keys.map((k) => {
+          const [side, n] = k.split(":") as ["old" | "new", string];
+          const no = Number(n);
+          const blob = side === "old" ? f.old_hash : f.new_hash;
+          return (
+            <div slot={k} loom-key={k}>
+              {this.renderThread(this.lineComments(f, side, no), `${f.path}:${k}`, blob ?? "", f.path, side, no)}
+            </div>
+          );
+        })}
+      </fkit-file-diff>
     );
   }
 
@@ -4533,7 +4124,7 @@ export class PageRepo extends LoomElement {
         <div class="panel">
           {d.changes.map((c) => (
             <div class="ch" loom-key={c.path}>
-              <span class={`st ${c.status}`}>
+              <span class={`stat ${c.status}`}>
                 {c.status === "added" ? "+" : c.status === "removed" ? "−" : c.status === "modified" ? "~" : "t"}
               </span>
               <span>{c.path}</span>
@@ -4753,7 +4344,7 @@ export class PageRepo extends LoomElement {
                 <div class="panel-head"><span>conflicts</span></div>
                 {c.conflicts.map((x) => (
                   <div class="ch">
-                    <span class="st modified"><loom-icon name="alert" size={12}></loom-icon></span>
+                    <span class="stat modified"><loom-icon name="alert" size={12}></loom-icon></span>
                     <span>{x.path}</span>
                     <span class="muted" style="font-size:11px">{x.detail}</span>
                   </div>
@@ -4892,9 +4483,22 @@ fkit push</pre>
                 {t.name}
                 {t.head ? <span class="msg">{t.head.summary}</span> : null}
               </span>
+              {/* A link in everything but its tag: the row is already an
+                  anchor and one cannot sit inside another. So it has to be
+                  given by hand what an anchor has for free -- a role, a place
+                  in the tab order, and Enter. It had the click and nothing
+                  else, which is a control only a mouse can reach. */}
               <span
                 class="sha"
+                role="link"
+                tabIndex={0}
                 onClick={(e: MouseEvent) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  go(commit);
+                }}
+                onKeyDown={(e: KeyboardEvent) => {
+                  if (e.key !== "Enter") return;
                   e.preventDefault();
                   e.stopPropagation();
                   go(commit);
@@ -5741,7 +5345,7 @@ fkit push</pre>
                 <div class="panel-head"><span>conflicts</span></div>
                 {c.conflicts.map((x) => (
                   <div class="ch">
-                    <span class="st modified"><loom-icon name="alert" size={12}></loom-icon></span>
+                    <span class="stat modified"><loom-icon name="alert" size={12}></loom-icon></span>
                     <span>{x.path}</span>
                     <span class="muted" style="font-size:11px">{x.detail}</span>
                   </div>

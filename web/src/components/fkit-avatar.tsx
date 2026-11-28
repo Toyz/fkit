@@ -10,7 +10,8 @@
  * page and the form that edits it must show the same face — a preview that
  * renders differently from the real thing is worse than no preview.
  */
-import { LoomElement, component, css, styles, prop } from "@toyz/loom";
+import { component, css, styles, prop } from "@toyz/loom";
+import { FkitElement } from "../element";
 import { hueFor } from "../tint";
 
 const sheet = css`
@@ -46,7 +47,7 @@ const sheet = css`
 
 @component("fkit-avatar")
 @styles(sheet)
-export class FkitAvatar extends LoomElement {
+export class FkitAvatar extends FkitElement {
   /** The name to derive initials from. */
   @prop accessor name = "";
   /** Pixel size of the square. */

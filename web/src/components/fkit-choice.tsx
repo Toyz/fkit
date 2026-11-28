@@ -7,7 +7,8 @@
  * need to understand before switching. Repository visibility is the clearest
  * case: "private" and "public" mean nothing until you read what each does.
  */
-import { LoomElement, component, css, styles, prop } from "@toyz/loom";
+import { component, css, styles, prop } from "@toyz/loom";
+import { FkitElement } from "../element";
 
 export interface Choice {
   value: string;
@@ -62,7 +63,7 @@ const sheet = css`
 
 @component("fkit-choice")
 @styles(sheet)
-export class FkitChoice extends LoomElement {
+export class FkitChoice extends FkitElement {
   @prop accessor options: Choice[] = [];
   @prop accessor value = "";
   @prop accessor disabled = false;

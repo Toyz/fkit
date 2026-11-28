@@ -13,7 +13,8 @@
  *
  * Emits a `pick` CustomEvent carrying the chosen ref name.
  */
-import { LoomElement, component, css, styles, reactive, prop, mount, query } from "@toyz/loom";
+import { component, css, styles, reactive, prop, mount, query } from "@toyz/loom";
+import { FkitElement } from "../element";
 import type { Ref } from "../api";
 
 const sheet = css`
@@ -96,7 +97,7 @@ const sheet = css`
 
 @component("branch-picker")
 @styles(sheet)
-export class BranchPicker extends LoomElement {
+export class BranchPicker extends FkitElement {
   @prop accessor refs: Ref[] = [];
   @prop accessor tags: Ref[] = [];
   @prop accessor current = "";

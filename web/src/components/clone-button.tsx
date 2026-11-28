@@ -5,7 +5,8 @@
  * single most-copied string in a forge, and it was previously only reachable
  * from the empty state and the settings page.
  */
-import { LoomElement, component, css, styles, reactive, prop, mount, query } from "@toyz/loom";
+import { component, css, styles, reactive, prop, mount, query } from "@toyz/loom";
+import { FkitElement } from "../element";
 import { debounce, hotkey } from "@toyz/loom/element";
 
 /** Bytes, for a label. Local so the component stays self-contained. */
@@ -105,7 +106,7 @@ const sheet = css`
 
 @component("clone-button")
 @styles(sheet)
-export class CloneButton extends LoomElement {
+export class CloneButton extends FkitElement {
   @prop accessor url = "";
   @prop accessor visibility = "public";
   /** Base for the archive links, e.g. `/api/repos/helba/fkit/archive/main`. */
